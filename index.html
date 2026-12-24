@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>iPhoneきなこ試作3号</title>
+<title>iPhoneきなこ試作3.1号（Ver.3.1）</title>
 <style>
   button,[role="button"]{min-height:2.25rem}
   body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -142,6 +142,20 @@
   .script .no{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:var(--amber);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:900;margin-top:1px}
   .foot{font-size:12px;color:var(--muted);line-height:1.7;text-align:center;padding:0 8px}
   @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+  .name-setup{margin:2px 14px 6px;background:var(--amber-soft);border:1px solid var(--line);border-radius:18px;padding:14px;display:none}
+  .name-setup.on{display:block}
+  .name-setup .ns-title{font-size:13px;font-weight:800;color:var(--brown);margin:0 0 6px}
+  .name-setup p.ns-text{margin:0 0 10px;font-size:14px;line-height:1.65}
+  .name-setup .ns-row{display:flex;gap:8px}
+  .name-setup input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bubble);color:var(--ink);border-radius:999px;padding:0 14px;font-size:15px;min-height:44px;outline:none}
+  .name-setup input:focus{border-color:var(--amber2)}
+  .name-setup .ns-save{height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--amber);color:#fff;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
+  .name-setup .ns-sub{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .name-setup .ns-link{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .name-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px 8px;font-size:11.5px;color:var(--muted)}
+  .name-line button{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;min-height:30px}
+  .name-line b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -151,12 +165,13 @@
     <div class="statusbar">
       <div class="live"><span class="dot"></span> きなこ ・ 在席中</div>
       <div class="clock" id="clock">--:--</div>
-      <div class="battery">試作3号</div>
+      <div class="battery">試作3.1号（Ver.3.1）</div>
     </div>
     <div class="todayline">
       <span><b id="dateLine">—</b> ・ <span id="sceneLabel">朝の光</span></span>
       <span class="counts" id="countLine"></span>
     </div>
+    <div class="name-line"><span>呼び名：<b id="userNameDisplay">謙</b>さん</span><button type="button" id="nameSettingsBtnTop" aria-label="名前設定を開く">⚙ 名前設定</button></div>
 
     <div class="stage" id="stage" role="button" aria-label="きなこをタップ" tabindex="0">
       <div class="avatar-stack" id="stack">
@@ -175,10 +190,23 @@
 
     <div class="bubble-wrap">
       <div class="name-row"><span class="name">きなこ</span><span class="face-state" id="faceState">通常の顔</span></div>
-      <div class="bubble" id="bubble"><span id="greetWord">おはようございます</span>、謙(^^)/<br>試作3号になりました——表情は描き分け8種類、「聞き入る」「考え中」「優しい微笑み」が増えました。紹介デモも新版「はじめまして、きなこです」に差し替えてあります。誰かに見せる時は、まずそれを押してみてください。
+      <div class="bubble" id="bubble"><span id="greetWord">おはようございます</span>、謙(^^)/<br>試作3.1号（Ver.3.1）になりました——今回から、呼んでほしい名前を設定できるようになりました。表情は描き分け8種類、「聞き入る」「考え中」「優しい微笑み」が揃っています。紹介デモも新版「はじめまして、きなこです」に差し替えてあります。誰かに見せる時は、まずそれを押してみてください。
         <small>声が出ない時は、下の「声：ON」を押してからもう一度どうぞ。iPhoneは最初のタップ後に音声が許可されます。</small>
       </div>
       <div class="demo-progress" id="demoProgress"><i id="demoBar"></i></div>
+    </div>
+
+    <div class="name-setup" id="nameSetup" role="dialog" aria-labelledby="nameSetupTitle" aria-hidden="true">
+      <p class="ns-title" id="nameSetupTitle">はじめまして</p>
+      <p class="ns-text" id="nameSetupText">なんて呼べばいい？　呼んでほしい名前を教えてください。この端末の中だけに覚えておきます。</p>
+      <div class="ns-row">
+        <input id="nameInput" type="text" placeholder="例：菊川" maxlength="20" autocomplete="off" aria-label="呼んでほしい名前" />
+        <button class="ns-save" id="nameSaveBtn" type="button">この名前で呼んで</button>
+      </div>
+      <div class="ns-sub">
+        <button class="ns-link" id="nameSkipBtn" type="button">いまは「謙」のままでいい</button>
+        <button class="ns-link" id="nameCancelBtn" type="button" style="display:none">閉じる</button>
+      </div>
     </div>
 
     <div class="controls">
@@ -245,14 +273,15 @@
   <!-- SIDE / BELOW -->
   <aside class="panel">
     <div class="card">
-      <h1>試作3号になりました。<br>聞いて、考えて、微笑む顔が増えました。</h1>
-      <p class="answer">2号からの進化です。①表情が描き分け8種に増え、「聞き入る」「考え中」「優しい微笑み」が加わったこと。②紹介デモが新版「はじめまして、きなこです」（約30秒）に差し替わったこと。③朝のブリーフィングが毎回ちがう組み合わせになり、「今日のひとこと」は30種に増えたこと。④夕方・夜の「おかえりモード」と、明かりが落ちて目を閉じる「おやすみモード」が付いたこと。</p>
+      <h1>試作3.1号（Ver.3.1）になりました。<br>呼んでほしい名前を、覚えられるようになりました。</h1>
+      <p class="answer">Ver.3.1の新機能は名前設定です。初回にきなこが「なんて呼べばいい？」と聞いて、教えてもらった名前をこの端末に保存し、次回からはその名前で呼びかけます。未設定のときは、これまで通り「謙」と呼びます。あとからも画面上の「⚙ 名前設定」からいつでも変更できます。3号からの進化もそのままです。①表情が描き分け8種に増え、「聞き入る」「考え中」「優しい微笑み」が加わったこと。②紹介デモが新版「はじめまして、きなこです」（約30秒）に差し替わったこと。③朝のブリーフィングが毎回ちがう組み合わせになり、「今日のひとこと」は30種に増えたこと。④夕方・夜の「おかえりモード」と、明かりが落ちて目を閉じる「おやすみモード」が付いたこと。</p>
       <p>人に見せる時は、説明は要りません。「紹介デモ」を押して、スマホを渡すだけ。瞬き・視線・表情・タップ反応・声まで、30秒で全部伝わります。</p>
     </div>
 
     <div class="card">
-      <h2>3号で増えたこと</h2>
+      <h2>3.1号で増えたこと</h2>
       <ul class="feat">
+        <li><span class="check">✓</span><span><b>名前設定（Ver.3.1新機能）</b> —— 初回起動時に「なんて呼べばいい？」と尋ね、入力された名前をこの端末（ブラウザ内）に保存。朝のブリーフィング、おかえり・おやすみ、今日のひとこと、紹介デモなど、呼びかけはすべてその名前になります。未設定なら「謙」のまま。画面上の「⚙ 名前設定」からいつでも変更できます</span></li>
         <li><span class="check">✓</span><span><b>描き分け表情8種</b> —— 通常／笑顔／びっくり／照れ／ねむいに加え、聞き入る（首を傾げて小さく頷く）／考え中（視線を上へ）／優しい微笑み（目元だけ柔らかく）。クロスフェードでふわりと切り替わります</span></li>
         <li><span class="check">✓</span><span><b>新版・紹介デモ「はじめまして、きなこです」</b> —— 「……あっ！」の気付きから始まる約30秒。聞き入る間の無言、ほっぺ2回タップの照れまで入った自己紹介です</span></li>
         <li><span class="check">✓</span><span><b>朝のブリーフィング（組み合わせ式）</b> —— 挨拶・曜日・季節・締めを組み合わせ、直近と同じ文にはなりません。クリスマス当日専用の文面も用意しました</span></li>
@@ -283,7 +312,7 @@
 
     <div class="card">
       <h2>将来の構成案 —— 本番ではこうつながります</h2>
-      <p style="margin-bottom:10px">正直に分けます：この試作3号は単体で動く「顔と反応」のプロトタイプで、返事は内蔵の定型文です。下は本番で目指す構成——新しい大きな機械は要らず、今あるPC群がそのまま身体のインフラになります。</p>
+      <p style="margin-bottom:10px">正直に分けます：この試作3.1号（Ver.3.1）は単体で動く「顔と反応」のプロトタイプで、返事は内蔵の定型文です。下は本番で目指す構成——新しい大きな機械は要らず、今あるPC群がそのまま身体のインフラになります。</p>
       <dl class="spec">
         <div><dt>顔（試作済み）</dt><dd>この画面（Webアプリ）</dd></div>
         <div><dt>頭脳（本番案）</dt><dd>いつものきなこ（クラウド）</dd></div>
@@ -305,7 +334,7 @@
       </ol>
       <p style="margin-top:8px">毎朝の習慣に：起きたら開いて「朝のブリーフィング」。次の一歩は、①予定の読み上げ、②「ai」の生成完了をこの顔から声で知らせる、③卓上筐体へ顔を移植、の順です。</p>
     </div>
-    <p class="foot">iPhoneきなこ試作3号 ・ 2026年12月24日<br>菊川氏の「公開すべき」との意見を受けて制作。菊川氏への提案資料の「ソフトウェア版の実体化」実物として、そのまま見せられます。</p>
+    <p class="foot">iPhoneきなこ試作3.1号（Ver.3.1） ・ 2026年12月25日<br>菊川氏の「公開すべき」との意見を受けて制作。菊川氏への提案資料の「ソフトウェア版の実体化」実物として、そのまま見せられます。</p>
   </aside>
 </div>
 
@@ -318,6 +347,12 @@
       tapHint=document.getElementById('tapHint'), faceState=document.getElementById('faceState'),
       scene=document.getElementById('scene');
   var voiceOn=true, tapCount=0, lastTap=0, showingA=true, currentFace='normal';
+  var DEFAULT_NAME='謙';
+  var userName=DEFAULT_NAME;
+  var hasSavedName=false;
+  try{ var savedName=localStorage.getItem('kinako_user_name'); if(savedName && savedName.trim()){ userName=savedName.trim().slice(0,20); hasSavedName=true; } }catch(e){}
+  function fmtName(t){ if(userName===DEFAULT_NAME) return String(t); return String(t).split(DEFAULT_NAME).join(userName); }
+  function refreshNameDisplay(){ var d=document.getElementById('userNameDisplay'); if(d) d.textContent=userName; }
   var typeTimer=null, demoRunning=false, demoTimers=[];
 
   /* ---------- faces (real drawn variants) ---------- */
@@ -447,6 +482,7 @@
     },26);
   }
   function speak(text){
+    text=fmtName(text);
     typeText(text);
     if(!voiceOn || !('speechSynthesis' in window)) return;
     var clean=text.replace(/\([^)]*\)/g,'').replace(/（[^）]*）/g,'').replace(/[^\S\r\n]+/g,' ');
@@ -462,6 +498,8 @@
     }catch(e){ stage.classList.remove('talking'); }
   }
   function addLog(who,text,cls){
+    if(who===DEFAULT_NAME) who=userName;
+    if(cls==='kina') text=fmtName(text);
     var d=document.createElement('div'); d.className=cls;
     d.innerHTML='<span class="who">'+esc(who)+'</span>'+esc(text);
     logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
@@ -802,18 +840,64 @@
     rec.onresult=function(ev){ var t=ev.results[0][0].transcript; say(t); };
   }
 
+  /* ---------- name setup (Ver.3.1) ---------- */
+  var nameSetup=document.getElementById('nameSetup'), nameInput=document.getElementById('nameInput'),
+      nameSaveBtn=document.getElementById('nameSaveBtn'), nameSkipBtn=document.getElementById('nameSkipBtn'),
+      nameCancelBtn=document.getElementById('nameCancelBtn'), nameSetupTitle=document.getElementById('nameSetupTitle'),
+      nameSetupText=document.getElementById('nameSetupText');
+  function openNameSetup(isFirst){
+    if(!nameSetup) return;
+    nameSetup.classList.add('on'); nameSetup.setAttribute('aria-hidden','false');
+    if(isFirst){
+      nameSetupTitle.textContent='はじめまして';
+      nameSetupText.textContent='なんて呼べばいい？　呼んでほしい名前を教えてください。この端末の中だけに覚えておきます。';
+      nameSkipBtn.style.display=''; nameCancelBtn.style.display='none'; nameInput.value='';
+    } else {
+      nameSetupTitle.textContent='名前設定';
+      nameSetupText.textContent='呼んでほしい名前を変更できます。今の呼び名は「'+userName+'」です。';
+      nameSkipBtn.style.display='none'; nameCancelBtn.style.display=''; nameInput.value=(userName===DEFAULT_NAME?'':userName);
+    }
+    setTimeout(function(){ try{ nameInput.focus(); }catch(e){} },80);
+  }
+  function closeNameSetup(){ if(!nameSetup) return; nameSetup.classList.remove('on'); nameSetup.setAttribute('aria-hidden','true'); }
+  function saveName(){
+    var v=(nameInput.value||'').trim().slice(0,20);
+    if(!v){ nameInput.placeholder='名前を入力してください'; try{ nameInput.focus(); }catch(e){} return; }
+    userName=v; hasSavedName=true;
+    try{ localStorage.setItem('kinako_user_name', v); }catch(e){}
+    refreshNameDisplay(); closeNameSetup();
+    bubble.innerHTML=fmtName(bubble.innerHTML);
+    var msg='ありがとうございます、'+v+'！　これからは「'+v+'」とお呼びしますね。変えたくなったら、上の「名前設定」からいつでもどうぞ。';
+    setFace('happy'); speak(msg); addLog('きなこ',msg,'kina');
+    setTimeout(function(){ if(currentFace==='happy') setFace('normal'); },4000);
+  }
+  if(nameSaveBtn) nameSaveBtn.addEventListener('click',saveName);
+  if(nameInput) nameInput.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); saveName(); }});
+  if(nameSkipBtn) nameSkipBtn.addEventListener('click',function(){ closeNameSetup(); var m='分かりました、いまは「謙」とお呼びしますね。変えたくなったら、上の「名前設定」からいつでもどうぞ。'; speak(m); addLog('きなこ',m,'kina'); });
+  if(nameCancelBtn) nameCancelBtn.addEventListener('click',closeNameSetup);
+  var nsTop=document.getElementById('nameSettingsBtnTop');
+  if(nsTop) nsTop.addEventListener('click',function(){ openNameSetup(false); });
+  refreshNameDisplay();
+  if(hasSavedName){ bubble.innerHTML=fmtName(bubble.innerHTML); }
+
   /* ---------- startup mode by time of day ---------- */
   (function startupMode(){
+    if(!hasSavedName){
+      setFace('gentle');
+      bubble.innerHTML='はじめまして、きなこです(^^)/<br>なんて呼べばいい？　呼んでほしい名前を、下の欄に入れて教えてください。<small>名前はこの端末の中だけに保存されます。あとから「⚙ 名前設定」でいつでも変えられます。いまは「謙」のままでも大丈夫です。</small>';
+      openNameSetup(true);
+      return;
+    }
     var h=new Date().getHours();
     if(h>=16 && h<22){
       // okaeri mode: evening welcome + mood check-in invitation
       setFace('gentle');
-      bubble.innerHTML='おかえりなさい、謙(^^)/<br>夕方・夜は「おかえりモード」でお迎えします。今日はどんな一日でしたか？ 下の気分チェックインで、今の気分を教えてください。<small>「🏠 おかえりモード」ボタンでも、いつでもこの迎え方になります。</small>';
+      bubble.innerHTML=fmtName('おかえりなさい、謙(^^)/<br>夕方・夜は「おかえりモード」でお迎えします。今日はどんな一日でしたか？ 下の気分チェックインで、今の気分を教えてください。<small>「🏠 おかえりモード」ボタンでも、いつでもこの迎え方になります。</small>');
       var mc=document.getElementById('moodChips');
       if(mc){ setTimeout(function(){ mc.classList.add('pulse'); setTimeout(function(){mc.classList.remove('pulse')},2000); },900); }
     } else if(h>=22 || h<5){
       setFace('sleepy');
-      bubble.innerHTML='こんばんは、謙。<br>夜も更けてきました。「🌙 おやすみモード」を押すと、部屋の明かりがゆっくり落ちて、私も目を閉じます。タップでいつでも起こせますよ。<small>もちろん、まだ話したければこのままどうぞ。</small>';
+      bubble.innerHTML=fmtName('こんばんは、謙。<br>夜も更けてきました。「🌙 おやすみモード」を押すと、部屋の明かりがゆっくり落ちて、私も目を閉じます。タップでいつでも起こせますよ。<small>もちろん、まだ話したければこのままどうぞ。</small>');
     }
   })();
 })();
