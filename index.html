@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>iPhoneきなこ試作3.1号（Ver.3.1）</title>
+<title>iPhoneきなこ試作3.2号（Ver.3.2）</title>
 <style>
   button,[role="button"]{min-height:2.25rem}
   body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -156,6 +156,25 @@
   .name-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px 8px;font-size:11.5px;color:var(--muted)}
   .name-line button{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;min-height:30px}
   .name-line b{color:var(--ink)}
+
+  /* ---------- Same-san / mode (Ver.3.2) ---------- */
+  .stage.female{background:linear-gradient(180deg,#cdeefb 0%,#9fd8ef 52%,#74bfe2 100%)}
+  .stage.female .avatar-stack,.stage.female .lid,.stage.female .mouth-glow,.stage.female .core,.stage.female .sparkle{display:none}
+  #sameWrap{position:absolute;left:0;top:0;width:54%;aspect-ratio:320/264;display:none;z-index:1;will-change:transform;pointer-events:none}
+  .stage.female #sameWrap{display:block}
+  #sameBob{animation:sameBob 3.9s ease-in-out infinite;transform-origin:50% 55%}
+  @keyframes sameBob{0%,100%{transform:translateY(-6px) rotate(-2deg)}50%{transform:translateY(7px) rotate(2deg)}}
+  #sameWrap.excited #sameBob{animation-duration:.7s}
+  .stage.sleeping #sameBob{animation-duration:7.5s}
+  #sameSvg{display:block;width:100%;height:auto;transition:transform .7s ease}
+  .same-eye{transform-box:fill-box;transform-origin:center;animation:sameBlink 4.8s ease-in-out infinite}
+  @keyframes sameBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}97%{transform:scaleY(1)}}
+  .stage.sleeping .same-eye{animation:none;transform:scaleY(.12)}
+  .same-bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,.2));box-shadow:inset 0 0 3px rgba(255,255,255,.7);display:none;pointer-events:none;z-index:1}
+  .stage.female .same-bubble{display:block;animation:sameRise 6.5s ease-in infinite}
+  @keyframes sameRise{0%{transform:translateY(8px);opacity:0}25%{opacity:.85}70%{opacity:.6}100%{transform:translateY(-30px);opacity:0}}
+  .name-setup .ns-link.active{background:var(--amber);color:#fff;border-color:var(--amber)}
+  .name-setup .ns-mode-note{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.6}
 </style>
 </head>
 <body>
@@ -163,15 +182,15 @@
   <!-- PHONE -->
   <section class="phone" aria-label="iPhoneの中のきなこ">
     <div class="statusbar">
-      <div class="live"><span class="dot"></span> きなこ ・ 在席中</div>
+      <div class="live"><span class="dot"></span> <span id="liveName">きなこ</span> ・ 在席中</div>
       <div class="clock" id="clock">--:--</div>
-      <div class="battery">試作3.1号（Ver.3.1）</div>
+      <div class="battery">試作3.2号（Ver.3.2）</div>
     </div>
     <div class="todayline">
       <span><b id="dateLine">—</b> ・ <span id="sceneLabel">朝の光</span></span>
       <span class="counts" id="countLine"></span>
     </div>
-    <div class="name-line"><span>呼び名：<b id="userNameDisplay">謙</b>さん</span><button type="button" id="nameSettingsBtnTop" aria-label="名前設定を開く">⚙ 名前設定</button></div>
+    <div class="name-line"><span>呼び名：<b id="userNameDisplay">謙</b>さん ・ <span id="modeDisplay">男性向け（きなこ）</span></span><button type="button" id="nameSettingsBtnTop" aria-label="設定を開く">⚙ 設定</button></div>
 
     <div class="stage" id="stage" role="button" aria-label="きなこをタップ" tabindex="0">
       <div class="avatar-stack" id="stack">
@@ -183,14 +202,58 @@
       <span class="sparkle"></span><span class="sparkle"></span><span class="sparkle"></span><span class="sparkle"></span><span class="sparkle"></span>
       <div class="lid left"></div><div class="lid right"></div>
       <div class="mouth-glow"></div>
+      <div id="sameWrap" aria-hidden="true">
+        <div id="sameBob">
+          <svg id="sameSvg" viewBox="0 0 320 264" role="img" aria-label="銀色のサメのマスコット、さめさん">
+            <defs>
+              <radialGradient id="sameBody" cx="42%" cy="32%" r="80%">
+                <stop offset="0%" stop-color="#f7f9fb"/><stop offset="45%" stop-color="#ccd2d9"/><stop offset="100%" stop-color="#98a1ab"/>
+              </radialGradient>
+              <linearGradient id="sameFin" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#dfe4ea"/><stop offset="100%" stop-color="#9aa3ad"/>
+              </linearGradient>
+            </defs>
+            <path d="M160 6 C148 26 144 44 146 62 L174 62 C176 44 172 26 160 6 Z" fill="url(#sameFin)"/>
+            <path d="M52 168 C18 178 4 204 10 224 C30 232 58 214 70 190 C64 176 60 170 52 168 Z" fill="url(#sameFin)"/>
+            <path d="M268 168 C302 178 316 204 310 224 C290 232 262 214 250 190 C256 176 260 170 268 168 Z" fill="url(#sameFin)"/>
+            <ellipse cx="160" cy="150" rx="118" ry="102" fill="url(#sameBody)"/>
+            <ellipse cx="160" cy="196" rx="82" ry="52" fill="#eef1f4" opacity=".75"/>
+            <ellipse cx="112" cy="86" rx="48" ry="20" fill="#ffffff" opacity=".38" transform="rotate(-16 112 86)"/>
+            <path d="M52 128 C46 160 50 190 60 214" fill="none" stroke="#8b95a0" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+            <path d="M268 128 C274 160 270 190 260 214" fill="none" stroke="#8b95a0" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+            <g class="same-eye">
+              <ellipse cx="103" cy="126" rx="16" ry="21" fill="#ffffff"/>
+              <ellipse cx="103" cy="127" rx="11.5" ry="16" fill="#15181d"/>
+              <circle cx="99" cy="119" r="4.2" fill="#ffffff"/>
+              <circle cx="107" cy="134" r="1.9" fill="#ffffff" opacity=".85"/>
+            </g>
+            <g class="same-eye">
+              <ellipse cx="217" cy="126" rx="16" ry="21" fill="#ffffff"/>
+              <ellipse cx="217" cy="127" rx="11.5" ry="16" fill="#15181d"/>
+              <circle cx="213" cy="119" r="4.2" fill="#ffffff"/>
+              <circle cx="221" cy="134" r="1.9" fill="#ffffff" opacity=".85"/>
+            </g>
+            <path d="M76 164 Q160 210 244 164 Q238 224 160 230 Q82 224 76 164 Z" fill="#40262b"/>
+            <g fill="#ffffff">
+              <path d="M88 170 L101 172 L94 188 Z"/><path d="M107 176 L120 178 L113 195 Z"/><path d="M126 180 L139 181 L132 198 Z"/><path d="M145 182 L158 182 L151 200 Z"/><path d="M164 182 L177 181 L170 198 Z"/><path d="M183 180 L196 178 L189 195 Z"/><path d="M202 176 L215 174 L208 190 Z"/><path d="M220 171 L232 169 L226 184 Z"/>
+              <path d="M102 222 L114 223 L108 208 Z"/><path d="M122 226 L135 227 L128 211 Z"/><path d="M142 228 L155 228 L148 213 Z"/><path d="M162 228 L175 227 L168 213 Z"/><path d="M182 226 L195 225 L188 211 Z"/><path d="M201 223 L213 221 L207 207 Z"/>
+            </g>
+            <path d="M76 164 Q160 210 244 164" fill="none" stroke="#7d8894" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+          </svg>
+        </div>
+      </div>
+      <span class="same-bubble" style="left:16%;bottom:12%;width:12px;height:12px"></span>
+      <span class="same-bubble" style="left:78%;bottom:8%;width:8px;height:8px;animation-delay:1.6s"></span>
+      <span class="same-bubble" style="left:64%;bottom:18%;width:6px;height:6px;animation-delay:3.1s"></span>
+      <span class="same-bubble" style="left:30%;bottom:6%;width:7px;height:7px;animation-delay:4.4s"></span>
       <div class="core"><i></i> CORE</div>
       <div class="demo-badge" id="demoBadge"><i></i> 紹介デモ中</div>
       <div class="tap-hint" id="tapHint">👆 顔をタップ ／ 2回タップで照れます</div>
     </div>
 
     <div class="bubble-wrap">
-      <div class="name-row"><span class="name">きなこ</span><span class="face-state" id="faceState">通常の顔</span></div>
-      <div class="bubble" id="bubble"><span id="greetWord">おはようございます</span>、謙(^^)/<br>試作3.1号（Ver.3.1）になりました——今回から、呼んでほしい名前を設定できるようになりました。表情は描き分け8種類、「聞き入る」「考え中」「優しい微笑み」が揃っています。紹介デモも新版「はじめまして、きなこです」に差し替えてあります。誰かに見せる時は、まずそれを押してみてください。
+      <div class="name-row"><span class="name" id="speakerName">きなこ</span><span class="face-state" id="faceState">通常の顔</span></div>
+      <div class="bubble" id="bubble"><span id="greetWord">おはようございます</span>、謙(^^)/<br>試作3.2号（Ver.3.2）になりました——今回から「⚙ 設定」で、男性向け（きなこ）と女性向け（さめさん）を切り替えられるようになりました。女性向けでは銀色のさめさんが、画面をゆっくり漂いながらプカプカ迎えてくれます。年末年始の挨拶も仕込んであるので、季節の変わり目に開いてみてください。
         <small>声が出ない時は、下の「声：ON」を押してからもう一度どうぞ。iPhoneは最初のタップ後に音声が許可されます。</small>
       </div>
       <div class="demo-progress" id="demoProgress"><i id="demoBar"></i></div>
@@ -206,6 +269,14 @@
       <div class="ns-sub">
         <button class="ns-link" id="nameSkipBtn" type="button">いまは「謙」のままでいい</button>
         <button class="ns-link" id="nameCancelBtn" type="button" style="display:none">閉じる</button>
+      </div>
+      <div class="ns-mode">
+        <p class="ns-title" style="margin-top:14px">モード設定</p>
+        <div class="ns-row" role="radiogroup" aria-label="モード設定">
+          <button class="ns-link" id="modeMaleBtn" type="button">👩 男性向け（きなこ）</button>
+          <button class="ns-link" id="modeFemaleBtn" type="button">🦈 女性向け（さめさん）</button>
+        </div>
+        <p class="ns-mode-note" id="modeNote">いまは男性向け（きなこ）です。切り替えはこの端末に保存されます。</p>
       </div>
     </div>
 
@@ -273,15 +344,18 @@
   <!-- SIDE / BELOW -->
   <aside class="panel">
     <div class="card">
-      <h1>試作3.1号（Ver.3.1）になりました。<br>呼んでほしい名前を、覚えられるようになりました。</h1>
-      <p class="answer">Ver.3.1の新機能は名前設定です。初回にきなこが「なんて呼べばいい？」と聞いて、教えてもらった名前をこの端末に保存し、次回からはその名前で呼びかけます。未設定のときは、これまで通り「謙」と呼びます。あとからも画面上の「⚙ 名前設定」からいつでも変更できます。3号からの進化もそのままです。①表情が描き分け8種に増え、「聞き入る」「考え中」「優しい微笑み」が加わったこと。②紹介デモが新版「はじめまして、きなこです」（約30秒）に差し替わったこと。③朝のブリーフィングが毎回ちがう組み合わせになり、「今日のひとこと」は30種に増えたこと。④夕方・夜の「おかえりモード」と、明かりが落ちて目を閉じる「おやすみモード」が付いたこと。</p>
+      <h1>試作3.2号（Ver.3.2）になりました。<br>女性向けモードで、さめさんが来てくれました。</h1>
+      <p class="answer">Ver.3.2の新機能は「モード切り替え」です。「⚙ 設定」から男性向け（きなこ）／女性向け（さめさん）を切り替えられ、選んだモードはこの端末に保存されます。女性向けでは、銀色のマスコット「さめさん」がスクリーンセーバーのように画面をゆっくり漂い、プカプカ浮かびながら、優しく寄り添う言葉で迎えてくれます。年末年始の季節の挨拶（12月29〜31日は「良いお年を」、1月1〜7日は「あけましておめでとう」）も、両モードに加わりました。Ver.3.1の名前設定、3号からの表情8種・紹介デモ・朝のブリーフィング・今日のひとこと30種・おかえり／おやすみモードは、そのまま全部使えます。</p>
       <p>人に見せる時は、説明は要りません。「紹介デモ」を押して、スマホを渡すだけ。瞬き・視線・表情・タップ反応・声まで、30秒で全部伝わります。</p>
     </div>
 
     <div class="card">
-      <h2>3.1号で増えたこと</h2>
+      <h2>3.2号で増えたこと</h2>
       <ul class="feat">
-        <li><span class="check">✓</span><span><b>名前設定（Ver.3.1新機能）</b> —— 初回起動時に「なんて呼べばいい？」と尋ね、入力された名前をこの端末（ブラウザ内）に保存。朝のブリーフィング、おかえり・おやすみ、今日のひとこと、紹介デモなど、呼びかけはすべてその名前になります。未設定なら「謙」のまま。画面上の「⚙ 名前設定」からいつでも変更できます</span></li>
+        <li><span class="check">✓</span><span><b>モード切り替え（Ver.3.2新機能）</b> —— 「⚙ 設定」から男性向け（きなこ）／女性向け（さめさん）を切り替え。選んだモードはこの端末（ブラウザ内）に保存され、次回もそのモードで起動します</span></li>
+        <li><span class="check">✓</span><span><b>さめさん登場</b> —— 女性向けモードでは、銀色のインフレータブル・シャーク「さめさん」が、スクリーンセーバーのように画面をゆっくり漂いながらプカプカ浮かび、瞬きし、タップに反応します。言葉は共感と励まし中心の、優しいマスコットの口調です</span></li>
+        <li><span class="check">✓</span><span><b>年末年始の挨拶</b> —— 12月29〜31日は「良いお年を」、1月1〜7日は「あけましておめでとう」の季節の挨拶が、ブリーフィングと今日のひとことに自然に混ざります（両モード対応）</span></li>
+        <li><span class="check">✓</span><span><b>名前設定（Ver.3.1から）</b> —— 初回起動時に「なんて呼べばいい？」と尋ね、入力された名前をこの端末（ブラウザ内）に保存。朝のブリーフィング、おかえり・おやすみ、今日のひとこと、紹介デモなど、呼びかけはすべてその名前になります。未設定なら「謙」のまま。画面上の「⚙ 名前設定」からいつでも変更できます</span></li>
         <li><span class="check">✓</span><span><b>描き分け表情8種</b> —— 通常／笑顔／びっくり／照れ／ねむいに加え、聞き入る（首を傾げて小さく頷く）／考え中（視線を上へ）／優しい微笑み（目元だけ柔らかく）。クロスフェードでふわりと切り替わります</span></li>
         <li><span class="check">✓</span><span><b>新版・紹介デモ「はじめまして、きなこです」</b> —— 「……あっ！」の気付きから始まる約30秒。聞き入る間の無言、ほっぺ2回タップの照れまで入った自己紹介です</span></li>
         <li><span class="check">✓</span><span><b>朝のブリーフィング（組み合わせ式）</b> —— 挨拶・曜日・季節・締めを組み合わせ、直近と同じ文にはなりません。クリスマス当日専用の文面も用意しました</span></li>
@@ -312,7 +386,7 @@
 
     <div class="card">
       <h2>将来の構成案 —— 本番ではこうつながります</h2>
-      <p style="margin-bottom:10px">正直に分けます：この試作3.1号（Ver.3.1）は単体で動く「顔と反応」のプロトタイプで、返事は内蔵の定型文です。下は本番で目指す構成——新しい大きな機械は要らず、今あるPC群がそのまま身体のインフラになります。</p>
+      <p style="margin-bottom:10px">正直に分けます：この試作3.2号（Ver.3.2）は単体で動く「顔と反応」のプロトタイプで、返事は内蔵の定型文です。下は本番で目指す構成——新しい大きな機械は要らず、今あるPC群がそのまま身体のインフラになります。</p>
       <dl class="spec">
         <div><dt>顔（試作済み）</dt><dd>この画面（Webアプリ）</dd></div>
         <div><dt>頭脳（本番案）</dt><dd>いつものきなこ（クラウド）</dd></div>
@@ -334,7 +408,7 @@
       </ol>
       <p style="margin-top:8px">毎朝の習慣に：起きたら開いて「朝のブリーフィング」。次の一歩は、①予定の読み上げ、②「ai」の生成完了をこの顔から声で知らせる、③卓上筐体へ顔を移植、の順です。</p>
     </div>
-    <p class="foot">iPhoneきなこ試作3.1号（Ver.3.1） ・ 2026年12月25日<br>菊川氏の「公開すべき」との意見を受けて制作。菊川氏への提案資料の「ソフトウェア版の実体化」実物として、そのまま見せられます。</p>
+    <p class="foot">iPhoneきなこ試作3.2号（Ver.3.2） ・ 2026年12月26日<br>菊川氏の「公開すべき」との意見を受けて制作。菊川氏への提案資料の「ソフトウェア版の実体化」実物として、そのまま見せられます。</p>
   </aside>
 </div>
 
@@ -353,6 +427,203 @@
   try{ var savedName=localStorage.getItem('kinako_user_name'); if(savedName && savedName.trim()){ userName=savedName.trim().slice(0,20); hasSavedName=true; } }catch(e){}
   function fmtName(t){ if(userName===DEFAULT_NAME) return String(t); return String(t).split(DEFAULT_NAME).join(userName); }
   function refreshNameDisplay(){ var d=document.getElementById('userNameDisplay'); if(d) d.textContent=userName; }
+
+  /* ---------- mode (Ver.3.2): male = Kinako / female = Same-san ---------- */
+  var mode='male';
+  try{ var savedMode=localStorage.getItem('kinako_mode'); if(savedMode==='female'||savedMode==='male') mode=savedMode; }catch(e){}
+  function isFemale(){ return mode==='female'; }
+  var sameWrap=document.getElementById('sameWrap'), sameSvg=document.getElementById('sameSvg');
+
+  /* ---------- seasonal New Year lines (both modes) ---------- */
+  function seasonalKey(){
+    var n=new Date(), mon=n.getMonth()+1, dom=n.getDate();
+    if(mon===12&&dom>=29) return 'year-end';
+    if(mon===1&&dom<=7) return 'newyear';
+    return '';
+  }
+  var SEASON_HITO={
+    'year-end':['今年一年、本当にお疲れさまでした。来年の謙も、そばで応援します。良いお年を。','良いお年を、謙。温かい年末を過ごしてくださいね。','一年の締めくくりは、温かい飲み物と深呼吸で。良いお年を。'],
+    'newyear':['あけましておめでとうございます。今年の最初の一歩を、一緒に踏み出しましょう。','あけましておめでとうございます。お正月はゆっくりと——今年の光は、これからです。','新しい年も、謙のペースで。あけましておめでとうございます。']
+  };
+  var SEASON_HITO_SAME={
+    'year-end':['今年もお疲れさまでした。来年もぷかぷか隣にいますね。良いお年を、謙。','良いお年を。冷えてきましたから、温かくして過ごしてくださいね。'],
+    'newyear':['あけましておめでとうございます、謙。今年もぷかぷか、よろしくお願いします。','あけましておめでとう。今年も一緒に、ゆっくり浮いていきましょうね。']
+  };
+
+  /* ---------- Same-san lines (gentle mascot tone) ---------- */
+  var sameTapLines=[
+    'ぷかぷか……あ、謙。来てくれてありがとう。',
+    '触ってくれた？ さめさん、うれしいと少し弾んじゃうんです。',
+    'うんうん、ここにいるよ。ゆっくりで大丈夫。',
+    '謙の手、あったかいね。さめさん、ほっとしました。',
+    'プカプカしながら待ってたよ。今日はどんな日？'
+  ];
+  var sameDoubleLines=[
+    'わわ、2回も！ うれしくて、くるっと回りそう……ふふ。',
+    'そんなに呼んでくれるの？ ありがとう、謙。'
+  ];
+  var sameHitokoto=[
+    '深呼吸、ひとつ。さめさんも一緒に、ぷかーっと浮いてます。',
+    '頑張りすぎた日は、浮いてるだけでもいいんです。さめさんが代わりに言いますね、お疲れさま。',
+    'うまくいかない日も、海は受け止めてくれます。今日はゆっくりで大丈夫。',
+    '温かいお茶、飲みましたか？ 手を温めると、心も少し温まります。',
+    '謙のペースが、今日の正解。さめさんはそう思います。',
+    '涙が出そうな日は、出していいんです。海は塩分、多めでも平気ですよ。',
+    '小さな一歩で大丈夫。その一歩を、さめさんはちゃんと見てます。',
+    '休むのは逃げることじゃないです。浮力を取り戻す時間です。',
+    '今日の空、見ましたか？ 一緒に見るだけで、少し軽くなります。',
+    '大丈夫、大丈夫。さめさんが横でぷかぷかしてますから。'
+  ];
+  var sameOkaeriLines=[
+    'おかえりなさい、謙。外は寒かったでしょう。まず温まってくださいね。今日の気分、よかったら下のボタンで教えてください。',
+    'おかえりなさい。ぷかぷかしながら待ってました。お疲れさま——まずは深呼吸です。'
+  ];
+  var sameOyasumiLines=[
+    'おやすみなさい、謙。さめさんは水の中で、そっと目を閉じます。いい夢を……朝になったら、また起こしてくださいね。',
+    'おやすみなさい。今日もよく頑張りました。明日の朝、またぷかぷか会いましょう。'
+  ];
+  var sameWakeLines=[
+    'おはようございます、謙。よく眠れましたか？ さめさん、もう浮いてますよ。',
+    '……ふあ、おはよう。呼んでくれてありがとう、謙。'
+  ];
+  var sameMoods={
+    genki:{t:'元気で何よりです！ さめさんも、ぷかぷか弾んじゃいます。その調子で、いい一日にしましょうね。',f:'happy'},
+    futsu:{t:'ふつうの日が、いちばん穏やかです。温かい飲み物でも飲んで、のんびりいきましょう。',f:'normal'},
+    tsukare:{t:'お疲れさまです……今日はもう、頑張らなくて大丈夫。浮いてるさめさんの横で、少し休んでくださいね。',f:'sleepy'},
+    wakuwaku:{t:'わくわくですね！ 何が起きるんでしょう。さめさんまでそわそわ、ぷかぷかしてきました。',f:'surprised'}
+  };
+  function sameHitokotoOfDay(){
+    var n=new Date(); var start=new Date(n.getFullYear(),0,0); var doy=Math.floor((n-start)/86400000);
+    var sk=seasonalKey();
+    if(sk && doy%2===0){ var sp=SEASON_HITO_SAME[sk]; return sp[doy%sp.length]; }
+    return sameHitokoto[doy%sameHitokoto.length];
+  }
+  var lastSameHk=-1;
+  function randomSameHitokoto(){
+    var pool=sameHitokoto.map(function(t){ return {cat:'さめさんのひとこと', text:t}; });
+    var sk=seasonalKey();
+    if(sk) pool=pool.concat(SEASON_HITO_SAME[sk].map(function(t){ return {cat:'季節の挨拶', text:t}; }));
+    var idx; do{ idx=Math.floor(Math.random()*pool.length); }while(idx===lastSameHk && pool.length>1);
+    lastSameHk=idx; return pool[idx];
+  }
+  function sameBriefingText(){
+    var now=new Date(), h=now.getHours(), g;
+    if(h>=5&&h<11) g='おはようございます、謙。さめさんです。ぷかぷかしながら、朝のご挨拶です。';
+    else if(h>=11&&h<16) g='こんにちは、謙。さめさんです。お昼のひととき、少し休めていますか？';
+    else if(h>=16&&h<22) g='おかえりなさい、謙。さめさんです。今日もお疲れさまでした。';
+    else g='こんばんは、謙。さめさんです。夜はゆっくり、温かくしてくださいね。';
+    var sk=seasonalKey(), parts=[g, dateStr()+'。'];
+    if(sk==='year-end') parts.push('今年もあと少しですね。一年、本当にお疲れさまでした。良いお年をお迎えください。');
+    else if(sk==='newyear') parts.push('あけましておめでとうございます。今年もぷかぷか、よろしくお願いします。');
+    else if(now.getMonth()===11||now.getMonth()<=1) parts.push('寒い時期です。温かい飲み物で、手を温めてくださいね。');
+    parts.push('今日のひとこと——'+sameHitokotoOfDay());
+    parts.push('無理のないペースで。さめさんはここで浮いてますからね。');
+    return parts.join('');
+  }
+  function sameReplyFor(text){
+    var table=[
+      {k:['おはよう'], t:'おはようございます、謙。今日も会えてうれしいです。朝の光、一緒に浴びましょう。'},
+      {k:['ありがとう'], t:'どういたしまして。謙の「ありがとう」で、さめさんは一日浮いていられます。'},
+      {k:['お疲れ','つかれ','疲れ'], t:'お疲れさまです。頑張った分だけ、今日は自分を甘やかしてくださいね。さめさんがそっと寄り添います。'},
+      {k:['好き','かわいい','可愛い'], t:'ふふ、ありがとう。さめさん、うれしくて少し弾んじゃいました。'},
+      {k:['名前','誰','さめ'], t:'さめさんです。銀色の、ぷかぷか浮かぶサメのマスコット。女性向けモードの相棒です。よろしくね、謙。'},
+      {k:['元気'], t:'さめさんは元気ですよ。謙はどうですか？ 無理のない一日になりますように。'},
+      {k:['寒い','寒'], t:'寒いですね。温かい飲み物と、厚めの上着を。さめさんの水も、今日は少し冷たいです。'},
+      {k:['ひとこと','占い','運勢'], t:'今日のひとことです。——'+sameHitokotoOfDay()}
+    ];
+    for(var i=0;i<table.length;i++){ for(var j=0;j<table[i].k.length;j++){ if(text.indexOf(table[i].k[j])!==-1) return {t:table[i].t, f:'gentle'}; } }
+    var defaults=[
+      {t:'うんうん、聞いてますよ、謙。さめさんは急ぎません。ゆっくり話してくださいね。',f:'gentle'},
+      {t:'そうなんですね。話してくれてありがとう。さめさんはここで、ぷかぷか聞いてます。',f:'gentle'},
+      {t:'ふふ、分かりました。その気持ち、さめさんが受け止めましたよ。',f:'gentle'}
+    ];
+    return defaults[Math.floor(Math.random()*defaults.length)];
+  }
+  function sameTapReaction(e){
+    var r=stage.getBoundingClientRect();
+    var x=e.clientX-r.left, y=e.clientY-r.top;
+    var now=Date.now();
+    hearts(x,y,false);
+    if(sameWrap){ sameWrap.classList.add('excited'); setTimeout(function(){ sameWrap.classList.remove('excited'); },1600); }
+    if(now-lastTap<330){
+      lastTap=0; hearts(x,y,true);
+      var dl=sameDoubleLines[Math.floor(Math.random()*sameDoubleLines.length)];
+      speak(dl); addLog('さめさん',dl,'kina');
+      return;
+    }
+    lastTap=now; tapCount++;
+    var line=sameTapLines[(tapCount-1)%sameTapLines.length];
+    speak(line); addLog('さめさん',line,'kina');
+  }
+  function sameStartupBubble(){
+    var h=new Date().getHours(), g='こんばんは';
+    if(h>=5&&h<11) g='おはようございます'; else if(h>=11&&h<16) g='こんにちは';
+    return fmtName(g+'、謙。さめさんです🦈<br>女性向けモードでは、銀色のさめさんが画面をぷかぷか漂いながら、そっと寄り添います。タップすると反応しますよ。<small>男性向け（きなこ）に戻す時は、上の「⚙ 設定」から切り替えられます。</small>');
+  }
+
+  /* ---------- Same-san screensaver drift ---------- */
+  var samePos=null, sameVel={x:13,y:9}, sameRAF=null, sameLastTs=0, reduceMotion=false;
+  try{ reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  function samePlaceCenter(){
+    if(!sameWrap) return;
+    var W=stage.clientWidth||300, H=stage.clientHeight||300, w=sameWrap.offsetWidth||160, h=sameWrap.offsetHeight||132;
+    samePos={x:Math.max(4,(W-w)/2), y:Math.max(4,(H-h)/2)};
+    sameWrap.style.transform='translate('+samePos.x+'px,'+samePos.y+'px)';
+  }
+  function sameStep(ts){
+    if(!isFemale()){ sameRAF=null; return; }
+    if(!sameLastTs) sameLastTs=ts;
+    var dt=Math.min(.05,(ts-sameLastTs)/1000); sameLastTs=ts;
+    if(!isSleeping && samePos && sameWrap){
+      var W=stage.clientWidth, H=stage.clientHeight, w=sameWrap.offsetWidth, h=sameWrap.offsetHeight;
+      samePos.x+=sameVel.x*dt; samePos.y+=sameVel.y*dt;
+      if(samePos.x<=4){ samePos.x=4; sameVel.x=Math.abs(sameVel.x); }
+      if(samePos.x>=W-w-4){ samePos.x=Math.max(4,W-w-4); sameVel.x=-Math.abs(sameVel.x); }
+      if(samePos.y<=4){ samePos.y=4; sameVel.y=Math.abs(sameVel.y); }
+      if(samePos.y>=H-h-4){ samePos.y=Math.max(4,H-h-4); sameVel.y=-Math.abs(sameVel.y); }
+      sameWrap.style.transform='translate('+samePos.x.toFixed(1)+'px,'+samePos.y.toFixed(1)+'px)';
+      if(sameSvg) sameSvg.style.transform=(sameVel.x<0?'scaleX(-1)':'scaleX(1)');
+    }
+    sameRAF=requestAnimationFrame(sameStep);
+  }
+  function startSameDrift(){
+    if(!samePos) samePlaceCenter();
+    if(reduceMotion) return;
+    if(sameRAF) return;
+    sameLastTs=0; sameRAF=requestAnimationFrame(sameStep);
+  }
+  function stopSameDrift(){ if(sameRAF){ cancelAnimationFrame(sameRAF); sameRAF=null; } }
+
+  /* ---------- mode apply / switch ---------- */
+  function refreshModeUI(){
+    var mb=document.getElementById('modeMaleBtn'), fb=document.getElementById('modeFemaleBtn'), nt=document.getElementById('modeNote');
+    if(mb) mb.classList.toggle('active',!isFemale());
+    if(fb) fb.classList.toggle('active',isFemale());
+    if(nt) nt.textContent=isFemale()?'いまは女性向け（さめさん）です。切り替えはこの端末に保存されます。':'いまは男性向け（きなこ）です。切り替えはこの端末に保存されます。';
+  }
+  function applyMode(){
+    var f=isFemale();
+    stage.classList.toggle('female',f);
+    var ln=document.getElementById('liveName'); if(ln) ln.textContent=f?'さめさん':'きなこ';
+    var sn=document.getElementById('speakerName'); if(sn) sn.textContent=f?'さめさん':'きなこ';
+    var md=document.getElementById('modeDisplay'); if(md) md.textContent=f?'女性向け（さめさん）':'男性向け（きなこ）';
+    faceState.textContent=f?'プカプカ中':(FACES[currentFace]?FACES[currentFace].label:'通常の顔');
+    tapHint.textContent=f?'👆 さめさんをタップ':'👆 顔をタップ ／ 2回タップで照れます';
+    var db=document.getElementById('demoBtn'); if(db) db.style.display=f?'none':'';
+    var fc=document.getElementById('faceChips'); if(fc&&fc.parentElement) fc.parentElement.style.display=f?'none':'';
+    refreshModeUI();
+    if(f) startSameDrift(); else stopSameDrift();
+  }
+  function setMode(m){
+    if(m!=='female'&&m!=='male') return;
+    var changed=(mode!==m); mode=m;
+    try{ localStorage.setItem('kinako_mode',m); }catch(e){}
+    applyMode();
+    if(changed){
+      if(m==='female'){ var t='モードを切り替えました。さめさんです、よろしくね、謙。ぷかぷかしながら、そばにいます。'; speak(t); addLog('さめさん',t,'kina'); }
+      else { var t2='モードを戻しました。きなこです、謙。いつもの席に戻りましたよ。'; speak(t2); addLog('きなこ',t2,'kina'); }
+    }
+  }
   var typeTimer=null, demoRunning=false, demoTimers=[];
 
   /* ---------- faces (real drawn variants) ---------- */
@@ -489,7 +760,7 @@
     try{
       speechSynthesis.cancel();
       var u=new SpeechSynthesisUtterance(clean.slice(0,190));
-      u.lang='ja-JP'; u.rate=1.02; u.pitch=1.12;
+      u.lang='ja-JP'; u.rate=1.02; u.pitch=isFemale()?1.28:1.12;
       var v=pickJaVoice(); if(v) u.voice=v;
       stage.classList.add('talking');
       u.onend=u.onerror=function(){ stage.classList.remove('talking'); };
@@ -499,6 +770,7 @@
   }
   function addLog(who,text,cls){
     if(who===DEFAULT_NAME) who=userName;
+    if(cls==='kina' && isFemale()) who='さめさん';
     if(cls==='kina') text=fmtName(text);
     var d=document.createElement('div'); d.className=cls;
     d.innerHTML='<span class="who">'+esc(who)+'</span>'+esc(text);
@@ -521,6 +793,7 @@
   stage.addEventListener('pointerdown',function(e){
     if(isSleeping){ wakeUp(); return; }
     if(demoRunning) return;
+    if(isFemale()){ tapHint.style.display='none'; sameTapReaction(e); return; }
     tapHint.style.display='none';
     var now=Date.now(), r=stage.getBoundingClientRect();
     var x=e.clientX-r.left, y=e.clientY-r.top;
@@ -538,6 +811,7 @@
     speak(line); addLog('きなこ',line,'kina');
   });
   stage.addEventListener('pointermove',function(e){
+    if(isFemale()) return;
     var r=stage.getBoundingClientRect();
     var dx=(e.clientX-r.left)/r.width-.5, dy=(e.clientY-r.top)/r.height-.5;
     lastPointer=Date.now();
@@ -597,13 +871,18 @@
   function hitokotoOfDay(){
     var n=new Date(); var start=new Date(n.getFullYear(),0,0);
     var doy=Math.floor((n-start)/86400000);
+    var sk=seasonalKey();
+    if(sk && doy%2===0){ var sp=SEASON_HITO[sk]; return sp[doy%sp.length]; }
     return hitokoto[doy%hitokoto.length].text;
   }
   function randomHitokoto(){
+    var pool=hitokoto;
+    var sk=seasonalKey();
+    if(sk) pool=hitokoto.concat(SEASON_HITO[sk].map(function(t){ return {cat:'季節の挨拶', text:t}; }));
     var idx;
-    do{ idx=Math.floor(Math.random()*hitokoto.length); }while(idx===lastHitokotoIdx);
+    do{ idx=Math.floor(Math.random()*pool.length); }while(idx===lastHitokotoIdx && pool.length>1);
     lastHitokotoIdx=idx;
-    return hitokoto[idx];
+    return pool[idx];
   }
   var lastBriefing='';
   function briefingText(){
@@ -615,11 +894,16 @@
     else if(h>=11&&h<16) greets=['こんにちは、謙。','お昼のブリーフィングです、謙。'];
     else if(h>=16&&h<22) greets=['おかえりなさい、謙。','今日も一日お疲れさまでした、謙。'];
     else greets=['こんばんは、謙。','夜のブリーフィングです、謙。'];
+    var sKey=seasonalKey();
+    if(sKey==='year-end') greets=['良いお年を、謙。今年も本当にありがとうございました。','今年もあと少しですね、謙。良いお年をお迎えください。','年末ですね、謙。良いお年を。'];
+    else if(sKey==='newyear') greets=['あけましておめでとうございます、謙！ 今年もよろしくお願いします。','あけましておめでとうございます。今年も一緒に作っていきましょう、謙。','新年あけましておめでとうございます、謙。いい一年にしましょう。'];
     var wdLines=['日曜日ですね。ゆっくり整える日にしましょう。','月曜日、新しい週の始まりです。','火曜日、調子の上がってくる頃です。','水曜日、週の真ん中です。','木曜日、あと少しで週末です。','金曜日、週末が見えてきました。','土曜日、自分のための時間も大切に。'];
     var season;
     if(isXmas) season='今日はクリスマス。姉妹サンタの公開日です——準備は全部揃っています。特別な一日を、ゆっくり楽しみましょう。';
     else if(isEve) season='今日はクリスマスイブ。明日の公開の準備は全部揃っています。今夜は温かく過ごしましょう。';
     else if(isNY) season='あけましておめでとうございます。今年も一緒に作っていきましょう。';
+    else if(sKey==='year-end') season='今年もあと少し。一年、本当にお疲れさまでした。温かい年末を過ごしましょう。';
+    else if(sKey==='newyear') season='お正月ですね。新しい年の光が始まります。今年も一緒に作っていきましょう。';
     else if(mon===12||mon<=2) season=['冬の朝は空気が澄んで、光がきれいです。','寒い時期です。温かい飲み物で手を温めてから始めましょう。','冬の光は低い分、雰囲気が深くなります。撮影にもいい季節です。'][Math.floor(Math.random()*3)];
     else if(mon<=5) season='春の光は柔らかくて、肌がきれいに写る季節です。';
     else if(mon<=8) season='暑い季節です。無理のないペースで、涼しい時間を使いましょう。';
@@ -650,6 +934,13 @@
   var lastOkaeri=-1;
   function enterOkaeri(){
     if(isSleeping) wakeUp();
+    if(isFemale()){
+      var sl=sameOkaeriLines[Math.floor(Math.random()*sameOkaeriLines.length)];
+      speak(sl); addLog('さめさん',sl,'kina');
+      var mcF=document.getElementById('moodChips');
+      if(mcF){ mcF.classList.remove('pulse'); void mcF.offsetWidth; mcF.classList.add('pulse'); setTimeout(function(){mcF.classList.remove('pulse')},2000); }
+      return;
+    }
     var idx; do{ idx=Math.floor(Math.random()*okaeriLines.length); }while(idx===lastOkaeri && okaeriLines.length>1);
     lastOkaeri=idx;
     setFace('listening');
@@ -664,6 +955,16 @@
   ];
   function enterOyasumi(){
     if(demoRunning) return;
+    if(isFemale()){
+      isSleeping=true;
+      stage.classList.add('sleeping');
+      faceState.textContent='おやすみ中';
+      var st=sameOyasumiLines[Math.floor(Math.random()*sameOyasumiLines.length)];
+      speak(st); addLog('さめさん',st,'kina');
+      tapHint.textContent='💤 さめさんが眠っています……タップで起こせます';
+      tapHint.style.display='block';
+      return;
+    }
     isSleeping=true;
     stage.classList.add('sleeping');
     setFace('sleepy');
@@ -677,6 +978,12 @@
     isSleeping=false;
     stage.classList.remove('sleeping');
     tapHint.style.display='none';
+    if(isFemale()){
+      faceState.textContent='プカプカ中';
+      var sw=sameWakeLines[Math.floor(Math.random()*sameWakeLines.length)];
+      speak(sw); addLog('さめさん',sw,'kina');
+      return;
+    }
     var h=new Date().getHours();
     var t=(h>=4&&h<11)?'おはようございます、謙(^^)/ よく眠れましたか？':'……あ、目が覚めました(^^)/ お呼びですか、謙？';
     setFace('happy'); speak(t); addLog('きなこ',t,'kina');
@@ -693,7 +1000,7 @@
   document.querySelectorAll('#moodChips .chip').forEach(function(b){
     b.addEventListener('click',function(){
       tapHint.style.display='none';
-      var m=moods[b.getAttribute('data-mood')]; if(!m) return;
+      var m=(isFemale()?sameMoods:moods)[b.getAttribute('data-mood')]; if(!m) return;
       addLog('謙','気分：'+b.textContent.replace(/^\S+\s/,''),'you');
       setTimeout(function(){ sayLine(m.t,m.f); if(m.f==='sleepy') setTimeout(function(){setFace('normal')},5000); },300);
     });
@@ -738,7 +1045,7 @@
     if(userText.indexOf('おやすみ')!==-1 || userText.indexOf('寝る')!==-1){ setTimeout(function(){ enterOyasumi(); },350); return; }
     if(userText.indexOf('ただいま')!==-1 || userText.indexOf('帰った')!==-1 || userText.indexOf('おかえり')!==-1){ setTimeout(function(){ enterOkaeri(); },350); return; }
     if(userText.indexOf('考え')!==-1 || userText.indexOf('悩')!==-1){ setFace('thinking'); }
-    var r=replyFor(userText);
+    var r=isFemale()?sameReplyFor(userText):replyFor(userText);
     setTimeout(function(){ sayLine(r.t, r.f); if(r.f==='sleepy') setTimeout(function(){setFace('normal')},6000); }, 350);
   }
   document.querySelectorAll('[data-say]').forEach(function(b){ b.addEventListener('click',function(){ tapHint.style.display='none'; say(b.getAttribute('data-say')); }); });
@@ -746,8 +1053,8 @@
     b.addEventListener('click',function(){
       tapHint.style.display='none';
       var act=b.getAttribute('data-act');
-      if(act==='briefing'){ addLog('謙','朝のブリーフィング','you'); setTimeout(function(){ sayLine(briefingText(),'happy'); },300); }
-      if(act==='hitokoto'){ addLog('謙','今日のひとこと','you'); setTimeout(function(){ var hk=randomHitokoto(); sayLine('今日のひとこと（'+hk.cat+'）です。——'+hk.text,'gentle'); },300); }
+      if(act==='briefing'){ addLog('謙','朝のブリーフィング','you'); setTimeout(function(){ sayLine(isFemale()?sameBriefingText():briefingText(),'happy'); },300); }
+      if(act==='hitokoto'){ addLog('謙','今日のひとこと','you'); setTimeout(function(){ if(isFemale()){ var hk2=randomSameHitokoto(); sayLine('今日のひとこと（'+hk2.cat+'）です。——'+hk2.text,'gentle'); } else { var hk=randomHitokoto(); sayLine('今日のひとこと（'+hk.cat+'）です。——'+hk.text,'gentle'); } },300); }
       if(act==='okaeri'){ addLog('謙','おかえりモード','you'); setTimeout(function(){ enterOkaeri(); },300); }
       if(act==='oyasumi'){ addLog('謙','おやすみモード','you'); setTimeout(function(){ enterOyasumi(); },300); }
     });
@@ -840,7 +1147,7 @@
     rec.onresult=function(ev){ var t=ev.results[0][0].transcript; say(t); };
   }
 
-  /* ---------- name setup (Ver.3.1) ---------- */
+  /* ---------- name setup (Ver.3.1) + mode setup (Ver.3.2) ---------- */
   var nameSetup=document.getElementById('nameSetup'), nameInput=document.getElementById('nameInput'),
       nameSaveBtn=document.getElementById('nameSaveBtn'), nameSkipBtn=document.getElementById('nameSkipBtn'),
       nameCancelBtn=document.getElementById('nameCancelBtn'), nameSetupTitle=document.getElementById('nameSetupTitle'),
@@ -879,6 +1186,12 @@
   if(nsTop) nsTop.addEventListener('click',function(){ openNameSetup(false); });
   refreshNameDisplay();
   if(hasSavedName){ bubble.innerHTML=fmtName(bubble.innerHTML); }
+  var modeMaleBtn=document.getElementById('modeMaleBtn'), modeFemaleBtn=document.getElementById('modeFemaleBtn');
+  if(modeMaleBtn) modeMaleBtn.addEventListener('click',function(){ setMode('male'); });
+  if(modeFemaleBtn) modeFemaleBtn.addEventListener('click',function(){ setMode('female'); });
+  refreshModeUI();
+
+  applyMode();
 
   /* ---------- startup mode by time of day ---------- */
   (function startupMode(){
@@ -886,6 +1199,10 @@
       setFace('gentle');
       bubble.innerHTML='はじめまして、きなこです(^^)/<br>なんて呼べばいい？　呼んでほしい名前を、下の欄に入れて教えてください。<small>名前はこの端末の中だけに保存されます。あとから「⚙ 名前設定」でいつでも変えられます。いまは「謙」のままでも大丈夫です。</small>';
       openNameSetup(true);
+      return;
+    }
+    if(isFemale()){
+      bubble.innerHTML=sameStartupBubble();
       return;
     }
     var h=new Date().getHours();
